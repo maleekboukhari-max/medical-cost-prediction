@@ -1,0 +1,58 @@
+{
+  "info": {
+    "name": "API Prédiction Coûts Médicaux - ISI Kef",
+    "_postman_id": "a7b1c2d3-4e5f-4678-9abc-def012345678",
+    "description": "Collection Postman pour tester l'API Flask du Mini-Projet Machine Learning.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/health"
+      }
+    },
+    {
+      "name": "2. Model Info & Metrics",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/model-info"
+      }
+    },
+    {
+      "name": "3. Predict - Non-fumeur",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 34,\n  \"sex\": \"female\",\n  \"bmi\": 26.5,\n  \"children\": 1,\n  \"smoker\": \"no\",\n  \"region\": \"southeast\"\n}"
+        },
+        "url": "http://127.0.0.1:5000/api/predict"
+      }
+    },
+    {
+      "name": "4. Predict - Fumeur IMC élevé",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 48,\n  \"sex\": \"male\",\n  \"bmi\": 34.5,\n  \"children\": 1,\n  \"smoker\": \"yes\",\n  \"region\": \"southeast\"\n}"
+        },
+        "url": "http://127.0.0.1:5000/api/predict"
+      }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "n_rows": 1200,
+  "n_columns": 7,
+  "columns": [
+    "age",
+    "sex",
+    "bmi",
+    "children",
+    "smoker",
+    "region",
+    "charges"
+  ],
+  "dtypes": {
+    "age": "int64",
+    "sex": "str",
+    "bmi": "float64",
+    "children": "int64",
+    "smoker": "str",
+    "region": "str",
+    "charges": "float64"
+  },
+  "numeric_columns": [
+    "age",
+    "bmi",
+    "children",
+    "charges"
+  ],
+  "categorical_columns": [
+    "sex",
+    "smoker",
+    "region"
+  ],
+  "missing_values": {
+    "age": 0,
+    "sex": 0,
+    "bmi": 0,
+    "children": 0,
+    "smoker": 0,
+    "region": 0,
+    "charges": 0
+  },
+  "duplicates_count": 0,
+  "numeric_summary": {
+    "age": {
+      "count": 1200.0,
+      "mean": 41.2,
+      "std": 13.5,
+      "min": 18.0,
+      "25%": 29.0,
+      "50%": 41.0,
+      "75%": 53.0,
+      "max": 64.0
+    },
+    "bmi": {
+      "count": 1200.0,
+      "mean": 30.32,
+      "std": 6.04,
+      "min": 16.0,
+      "25%": 26.23,
+      "50%": 30.48,
+      "75%": 34.42,
+      "max": 48.76
+    },
+    "children": {
+      "count": 1200.0,
+      "mean": 1.09,
+      "std": 1.21,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 2.0,
+      "max": 5.0
+    },
+    "charges": {
+      "count": 1200.0,
+      "mean": 18805.2,
+      "std": 10746.66,
+      "min": 1830.82,
+      "25%": 11869.78,
+      "50%": 16041.4,
+      "75%": 21476.34,
+      "max": 60068.47
+    }
+  },
+  "categorical_distribution": {
+    "sex": {
+      "male": 603,
+      "female": 597
+    },
+    "smoker": {
+      "no": 981,
+      "yes": 219
+    },
+    "region": {
+      "southeast": 326,
+      "northeast": 300,
+      "southwest": 290,
+      "northwest": 284
+    }
+  },
+  "correlation_with_charges": {
+    "age": 0.4103,
+    "bmi": 0.1821,
+    "children": 0.0545,
+    "smoker_num": 0.808,
+    "sex_num": -0.013
+  },
+  "selected_features": [
+    "age",
+    "sex",
+    "bmi",
+    "children",
+    "smoker",
+    "region"
+  ],
+  "feature_justification": {
+    "smoker": "Corrélation la plus élevée avec les frais médicaux (facteur dominant).",
+    "age": "Forte corrélation positive : les coûts augmentent progressivement avec l'âge.",
+    "bmi": "Impact majeur surtout en interaction avec le tabagisme (effet non linéaire au-delà de IMC=30).",
+    "children": "Effet modéré positif sur les charges familiales.",
+    "sex_region": "Variables de contrôle conservées dans le pipeline OneHotEncoder pour préserver l'équité contextuelle."
+  },
+  "figures": [
+    "eda_distribution_charges.png",
+    "eda_correlation_heatmap.png",
+    "eda_age_bmi_smoker.png",
+    "eda_pairplot.png",
+    "eda_region_children.png"
+  ]
+}

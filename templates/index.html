@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MédiCoût AI — Prédiction des Coûts Médicaux</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div>
+          <h1>MédiCoût AI</h1>
+          <p class="subtitle">Mini-Projet Machine Learning • ISI Kef (L3) • Régression &amp; API Flask</p>
+        </div>
+      </div>
+      <div class="status-pill" id="api-status-pill">
+        <span class="dot"></span>
+        <span id="api-status-text">Vérification API...</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar">
+    <div class="container tabs-inner" role="tablist">
+      <button class="tab-btn active" data-tab="simulator" role="tab" aria-selected="true">
+        1. Simulateur de Prédiction
+      </button>
+      <button class="tab-btn" data-tab="analytics" role="tab" aria-selected="false">
+        2. Analyse &amp; Performance du Modèle
+      </button>
+      <button class="tab-btn" data-tab="api-docs" role="tab" aria-selected="false">
+        3. Documentation API
+      </button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- ONGLET 1 : SIMULATEUR -->
+    <section id="tab-simulator" class="tab-panel active">
+      <div class="grid-2">
+        <!-- Formulaire -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Paramètres du Profil</h2>
+            <p>Saisissez les caractéristiques pour interroger l'API <code>POST /api/predict</code>.</p>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Profils exemples :</span>
+            <button type="button" class="btn-chip" data-preset="young">Jeune non-fumeur</button>
+            <button type="button" class="btn-chip" data-preset="family">Parent (3 enfants)</button>
+            <button type="button" class="btn-chip" data-preset="smoker">Fumeur IMC élevé</button>
+          </div>
+
+          <form id="prediction-form" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="age">Âge (ans)</label>
+                <input type="number" id="age" name="age" min="18" max="100" value="34" required />
+                <small>Entre 18 et 100 ans</small>
+              </div>
+
+              <div class="form-group">
+                <label for="sex">Sexe</label>
+                <select id="sex" name="sex" required>
+                  <option value="female" selected>Femme (female)</option>
+                  <option value="male">Homme (male)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="bmi">
+                  IMC / BMI (kg/m²)
+                  <button type="button" id="toggle-bmi-calc" class="link-btn">Calculer l'IMC</button>
+                </label>
+                <input type="number" id="bmi" name="bmi" step="0.1" min="10" max="70" value="26.5" required />
+                <small>Normal : 18.5 – 24.9 | Obésité : ≥ 30</small>
+              </div>
+
+              <div class="form-group">
+                <label for="children">Nombre d'enfants à charge</label>
+                <input type="number" id="children" name="children" min="0" max="15" value="1" required />
+              </div>
+
+              <div class="form-group">
+                <label for="smoker">Statut fumeur</label>
+                <select id="smoker" name="smoker" required>
+                  <option value="no" selected>Non-fumeur (no)</option>
+                  <option value="yes">Fumeur (yes)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="region">Région</label>
+                <select id="region" name="region" required>
+                  <option value="northeast">Nord-Est (northeast)</option>
+                  <option value="northwest">Nord-Ouest (northwest)</option>
+                  <option value="southeast" selected>Sud-Est (southeast)</option>
+                  <option value="southwest">Sud-Ouest (southwest)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Calculateur d'IMC optionnel -->
+            <div id="bmi-calculator" class="bmi-box hidden">
+              <p class="bmi-title">Calculateur rapide d'IMC</p>
+              <div class="bmi-inputs">
+                <div>
+                  <label for="calc-weight">Poids (kg)</label>
+                  <input type="number" id="calc-weight" min="30" max="250" value="75" />
+                </div>
+                <div>
+                  <label for="calc-height">Taille (cm)</label>
+                  <input type="number" id="calc-height" min="120" max="230" value="170" />
+                </div>
+                <button type="button" id="apply-bmi-btn" class="btn-secondary">Appliquer</button>
+              </div>
+            </div>
+
+            <div id="form-error" class="alert-error hidden"></div>
+
+            <button type="submit" id="submit-btn" class="btn-primary">
+              Estimer les coûts médicaux
+            </button>
+          </form>
+        </div>
+
+        <!-- Résultat de la prédiction -->
+        <div class="card result-card">
+          <div class="card-header">
+            <h2>Résultat de la Prédiction</h2>
+            <p>Réponse retournée en temps réel par le modèle ML déployé.</p>
+          </div>
+
+          <div id="result-placeholder" class="placeholder-state">
+            <div class="placeholder-icon">📊</div>
+            <p>Complétez le formulaire à gauche et cliquez sur <strong>« Estimer les coûts médicaux »</strong> pour obtenir une prédiction.</p>
+          </div>
+
+          <div id="result-content" class="hidden">
+            <div class="kpi-hero">
+              <div>
+                <span class="kpi-label">Coût médical annuel estimé</span>
+                <div class="kpi-value" id="predicted-amount">—</div>
+              </div>
+              <span class="risk-badge" id="risk-badge">—</span>
+            </div>
+
+            <div class="interval-box">
+              <span>Fourchette indicative (± RMSE du modèle) :</span>
+              <strong id="confidence-range">—</strong>
+            </div>
+
+            <div class="factors-section">
+              <h3>Facteurs explicatifs</h3>
+              <ul id="factors-list"></ul>
+            </div>
+
+            <details class="json-inspector">
+              <summary>Inspecter la requête &amp; réponse JSON de l'API</summary>
+              <div class="json-grid">
+                <div>
+                  <h4>Requête envoyée</h4>
+                  <pre id="json-request"></pre>
+                </div>
+                <div>
+                  <h4>Réponse API</h4>
+                  <pre id="json-response"></pre>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : ANALYSE & PERFORMANCE -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Performance du Modèle Retenu</h2>
+          <p id="best-model-subtitle">Chargement des métriques...</p>
+        </div>
+
+        <div class="metrics-grid" id="best-metrics-cards">
+          <div class="metric-card"><span>MAE</span><strong id="metric-mae">—</strong></div>
+          <div class="metric-card"><span>MSE</span><strong id="metric-mse">—</strong></div>
+          <div class="metric-card"><span>RMSE</span><strong id="metric-rmse">—</strong></div>
+          <div class="metric-card"><span>R² (Test)</span><strong id="metric-r2">—</strong></div>
+        </div>
+
+        <h3>Comparaison des 4 modèles entraînés</h3>
+        <div class="table-wrap">
+          <table class="data-table" id="comparison-table">
+            <thead>
+              <tr>
+                <th>Modèle</th>
+                <th>MAE ($)</th>
+                <th>MSE</th>
+                <th>RMSE ($)</th>
+                <th>R² Apprentissage</th>
+                <th>R² Test</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-20">
+        <div class="card-header">
+          <h2>Graphiques d'Analyse Exploratoire (EDA) &amp; Évaluation</h2>
+          <p>Visualisations générées avec Seaborn et Matplotlib (incluant le graphique résiduel).</p>
+        </div>
+        <div class="gallery-grid" id="figures-gallery"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : DOCS API -->
+    <section id="tab-api-docs" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Documentation Technique de l'API Flask</h2>
+          <p>Spécification des points d'accès REST pour intégrer le modèle depuis curl, Postman ou une application tierce.</p>
+        </div>
+
+        <div class="doc-block">
+          <h3>1. Endpoint de prédiction : <code>POST /api/predict</code></h3>
+          <p>Reçoit un objet JSON décrivant les 6 variables d'entrée et retourne la prédiction en dollars américains annuels.</p>
+          <div class="grid-2">
+            <div>
+              <h4>Exemple de requête (JSON)</h4>
+              <pre>{
+  "age": 35,
+  "sex": "female",
+  "bmi": 27.4,
+  "children": 2,
+  "smoker": "no",
+  "region": "southeast"
+}</pre>
+            </div>
+            <div>
+              <h4>Exemple avec <code>curl</code></h4>
+              <pre>curl -X POST http://127.0.0.1:5000/api/predict ^
+  -H "Content-Type: application/json" ^
+  -d "{\"age\":35,\"sex\":\"female\",\"bmi\":27.4,\"children\":2,\"smoker\":\"no\",\"region\":\"southeast\"}"</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-block">
+          <h3>2. Endpoints d'information</h3>
+          <ul>
+            <li><code>GET /api/health</code> — Vérifie que le serveur et le modèle <code>joblib</code> sont chargés.</li>
+            <li><code>GET /api/model-info</code> — Retourne les métriques (MAE, MSE, RMSE, R²), les paramètres et le résumé EDA.</li>
+            <li><code>GET /api/docs</code> — Retourne la description JSON des endpoints.</li>
+          </ul>
+          <button type="button" id="test-health-btn" class="btn-secondary">Tester GET /api/health maintenant</button>
+          <pre id="health-test-output" class="mt-10 hidden"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>Mini-Projet Machine Learning • Institut Supérieur d'Informatique du Kef • AU 2025-2026</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

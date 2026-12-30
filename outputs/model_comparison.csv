@@ -1,0 +1,5 @@
+Modèle,MAE,MSE,RMSE,R2_train,R2_test
+Régression Polynomiale (deg=2),1943.58,6828320.3,2613.11,0.9229,0.9162
+Arbre de Décision (max_depth=5),2005.4,7097419.21,2664.1,0.9493,0.9129
+"K-Nearest Neighbors (KNN, k=7)",2521.27,13707115.74,3702.31,1.0,0.8318
+Régression Linéaire,2807.98,15308920.04,3912.66,0.8471,0.8121
